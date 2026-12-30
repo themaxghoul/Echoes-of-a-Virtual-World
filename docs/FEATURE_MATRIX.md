@@ -1,5 +1,9 @@
 # EoV Alpha Capability Matrix
 
+> Historical note: this matrix describes the frozen desktop/`backend` stack.
+> The official playable game is the browser alpha in `cloudflare/` and `docs/play/`.
+> See [GAME_DIRECTION.md](../GAME_DIRECTION.md).
+
 This file describes demonstrable behavior. It deliberately avoids using
 "production ready" for alpha systems.
 

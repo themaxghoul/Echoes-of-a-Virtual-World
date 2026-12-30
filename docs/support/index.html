@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071014">
-  <meta name="description" content="Echoes of Virtuality public playtest, downloads, project status, and ways to contribute." />
+  <meta name="description" content="Play the official Echoes of a Virtual World browser alpha, read current limits, and send useful bug reports." />
   <title>Echoes of Virtuality — Public Playtest</title>
   <style>
     :root { color-scheme: dark; --ink:#ecede4; --muted:#99aaa6; --gold:#e5cb72; --cyan:#8fe8ef; --line:#29464b; --panel:#0b171a; --deep:#050a0c; }
@@ -64,42 +64,40 @@
 <body>
   <div class="shell">
     <header>
-      <a class="brand" href="./" aria-label="Echoes of Virtuality public playtest home"><span class="sigil" aria-hidden="true">E</span><span><strong>ECHOES OF VIRTUALITY</strong><small>Persistent-world playtest</small></span></a>
+      <a class="brand" href="../" aria-label="Echoes of Virtuality browser alpha home"><span class="sigil" aria-hidden="true">E</span><span><strong>ECHOES OF VIRTUALITY</strong><small>Official browser playtest</small></span></a>
       <nav aria-label="Page navigation"><a href="#playtest">Playtest</a><a href="#status">Build status</a><a href="#support">Support</a></nav>
     </header>
 
     <main>
       <section class="hero" id="playtest" style="border:0">
         <div>
-          <span class="eyebrow">A world still becoming</span>
+          <span class="eyebrow">Official game</span>
           <h1>Enter the echoes.</h1>
-          <p>Explore a persistent settlement, meet residents who remember and make their own choices, and help shape the systems that will let this world grow. This is an early public playtest: curious minds and useful bug reports are welcome.</p>
+          <p>The playable game is the browser alpha. Join the shared world, gather, build a shelter, talk with Mira, Oren, and Sol, then come back later to the same place. This is an early public playtest: curious minds and useful bug reports are welcome.</p>
           <div class="actions">
-            <a class="button secondary" id="browser-preview" href="../">Try the existing browser alpha</a>
-            <a class="button" id="client-download" href="https://github.com/themaxghoul/Echoes-of-a-Virtual-World/releases/latest" aria-disabled="true">Preparing playtest build</a>
-            <a class="button secondary" id="server-download" href="https://github.com/themaxghoul/Echoes-of-a-Virtual-World/releases" aria-disabled="true">World server bundle</a>
-            <a class="button secondary" id="checksum-download" href="https://github.com/themaxghoul/Echoes-of-a-Virtual-World/releases" aria-disabled="true">SHA-256 checksums</a>
+            <a class="button" id="browser-preview" href="../">Play the official browser alpha</a>
+            <a class="button secondary" href="https://echoes-world-alpha.echoes-world-free-runtime.workers.dev/">Open the live Cloudflare world</a>
           </div>
-          <div class="release-state" id="release-state" role="status" aria-live="polite">Checking the latest signed release assets…</div>
+          <div class="release-state" id="release-state" role="status" aria-live="polite">No download is required. Create a settler name and keep your password; recovery is not available yet.</div>
         </div>
         <aside class="hero-card" aria-label="Current test build">
-          <span class="status-pill">Public playtest · Windows x64</span>
-          <div><h2>Build the society, one cause at a time.</h2><p>Player choices and resident work leave visible consequences.</p></div>
-          <span class="release-label" id="release-label">ALPHA BUILD · RELEASE STATUS CHECKING</span>
+          <span class="status-pill">Public playtest · browser</span>
+          <div><h2>One shared world.</h2><p>Story, isometric, and first-person views look at the same persistent frontier.</p></div>
+          <span class="release-label" id="release-label">BROWSER ALPHA · EXPECT BUGS</span>
         </aside>
       </section>
 
       <section id="status">
-        <div class="notice" style="margin-bottom:18px"><strong>Two separate playtest builds:</strong> the browser alpha is an existing Cloudflare-backed build at the <a href="../">site root</a>; Alpha 36 is a Windows client with self-hosted local services. They do not share accounts, saves, or world state.</div>
-        <div class="section-heading"><div><span class="eyebrow">What works now</span><h2>Small systems, real consequences.</h2></div><p>The playtest favors dependable isometric exploration and a persistent simulation over modes and controls that are not ready yet.</p></div>
+        <div class="notice" style="margin-bottom:18px"><strong>What is playable:</strong> the browser alpha at the <a href="../">site root</a> and on the live Cloudflare world. Older Windows desktop, Python, React, and Unity stacks are frozen. They do not share accounts, saves, or world state with this game.</div>
+        <div class="section-heading"><div><span class="eyebrow">What works now</span><h2>Small systems, real consequences.</h2></div><p>The first playable goal is a short loop: join, gather, build a shelter, talk to the Samaritans, leave, and return.</p></div>
         <div class="grid">
-          <article class="panel"><span class="number">01 / EXPLORE</span><h3>Isometric settlement</h3><p>Follow the player camera across discovered land, zoom the view, and inspect residents, places, and local resources.</p><span class="tag">Playable</span></article>
-          <article class="panel"><span class="number">02 / RESIDENTS</span><h3>Independent Samaritans</h3><p>Residents have needs, work, memories, and proximity conversation. Off-duty residents can choose known public places and walk there over world ticks.</p><span class="tag">Simulation slice</span></article>
-          <article class="panel"><span class="number">03 / MAKE A MARK</span><h3>Work with evidence</h3><p>Survey, measure, gather, and organize work through recorded state changes. Provisional CU is accounting only, not spendable money.</p><span class="tag">Prototype</span></article>
+          <article class="panel"><span class="number">01 / EXPLORE</span><h3>Shared frontier</h3><p>Walk the isometric or first-person view, gather wood, stone, and food, and keep what you collected.</p><span class="tag">Playable</span></article>
+          <article class="panel"><span class="number">02 / RESIDENTS</span><h3>Mira, Oren, and Sol</h3><p>Talk with the three Samaritans, read their activity journal, and use explicit diplomacy rather than conversation commands.</p><span class="tag">Playable</span></article>
+          <article class="panel"><span class="number">03 / MAKE A MARK</span><h3>Shelter and workshop</h3><p>Craft planks, place a camp or a simple built shelter, and find those changes still there when you return.</p><span class="tag">Playable</span></article>
         </div>
         <div class="status-grid" style="margin-top:13px">
-          <article class="panel"><span class="number">NOT IN THIS BUILD</span><h3>Combat, first-person, crafting</h3><p>These systems are not advertised as playable until their actions, persistence, and failure rules are implemented.</p><span class="tag planned">In development</span></article>
-          <article class="panel"><span class="number">HOSTING</span><h3>Self-hosted services</h3><p>The release includes server software, not managed 24/7 hosting. Testers need to run or arrange the authentication API, MongoDB, and persistent-world service.</p><span class="tag planned">Read setup first</span></article>
+          <article class="panel"><span class="number">STILL EARLY</span><h3>Farms, labs, and deeper survival</h3><p>Farms and labs can be placed, but they do not yet run production. Hunger, weather, combat, and a full AI society are later work.</p><span class="tag planned">Not the first loop</span></article>
+          <article class="panel"><span class="number">ECONOMY</span><h3>Credits are not money</h3><p>Experimental credits have no cash value. CU is not spendable. Real deposits, withdrawals, and checkout are not enabled.</p><span class="tag planned">No cash value</span></article>
         </div>
       </section>
 
@@ -110,56 +108,14 @@
           <a class="button secondary" href="https://github.com/themaxghoul/Echoes-of-a-Virtual-World/issues">Report a bug or idea</a>
         </div>
         <div class="grid" style="margin-top:13px">
-          <article class="panel"><span class="number">PLAY</span><h3>Test an ordinary session</h3><p>Walk the settlement, talk with a nearby resident, follow what they do, and see whether state survives a restart.</p></article>
-          <article class="panel"><span class="number">REPORT</span><h3>Give reproducible feedback</h3><p>Include build number, server setup, steps, expected result, and what actually happened. Never attach passwords, tokens, or private server secrets.</p></article>
-          <article class="panel"><span class="number">CONTRIBUTE</span><h3>Improve the foundation</h3><p>Review the public roadmap, file focused issues, and contribute code or art that fits the game's causal, persistent-world direction.</p></article>
+          <article class="panel"><span class="number">PLAY</span><h3>Test an ordinary session</h3><p>Join, gather, build a shelter, talk with a Samaritan, leave, and see whether the same world is still there when you return.</p></article>
+          <article class="panel"><span class="number">REPORT</span><h3>Give reproducible feedback</h3><p>Include the browser mode, steps, expected result, and what actually happened. Never attach passwords, tokens, or private server secrets.</p></article>
+          <article class="panel"><span class="number">CONTRIBUTE</span><h3>Improve the official game</h3><p>Keep new work on the browser world. Frozen desktop, Python, React, and Unity stacks should not be extended.</p></article>
         </div>
       </section>
     </main>
 
     <footer><span>Echoes of Virtuality · community playtest · not a production service</span><a href="https://github.com/themaxghoul/Echoes-of-a-Virtual-World">Source repository</a></footer>
   </div>
-  <script>
-    (async function loadRelease() {
-      const state = document.getElementById('release-state');
-      const client = document.getElementById('client-download');
-      const server = document.getElementById('server-download');
-      const checksum = document.getElementById('checksum-download');
-      const label = document.getElementById('release-label');
-      try {
-        const response = await fetch('https://api.github.com/repos/themaxghoul/Echoes-of-a-Virtual-World/releases/latest', { headers: { Accept: 'application/vnd.github+json' } });
-        if (!response.ok) throw new Error('No published release is available yet.');
-        const release = await response.json();
-        const assets = Array.isArray(release.assets) ? release.assets : [];
-        const clientAsset = assets.find(asset => /^EoV-Alpha\d+-Windows-x64\.zip$/.test(asset.name));
-        const serverAsset = assets.find(asset => /^EoV-Alpha\d+-Persistent-Server\.zip$/.test(asset.name));
-        const checksumAsset = assets.find(asset => /^EoV-Alpha\d+-SHA256\.txt$/.test(asset.name));
-        if (!clientAsset || !serverAsset) throw new Error('Latest release is still preparing the client and server downloads.');
-        client.href = clientAsset.browser_download_url;
-        client.textContent = `Download ${clientAsset.name.replace('-Windows-x64.zip', '')}`;
-        client.removeAttribute('aria-disabled');
-        server.href = serverAsset.browser_download_url;
-        server.textContent = 'Download self-hosted server bundle';
-        server.removeAttribute('aria-disabled');
-        if (checksumAsset) {
-          checksum.href = checksumAsset.browser_download_url;
-          checksum.removeAttribute('aria-disabled');
-        }
-        label.textContent = `${release.tag_name.toUpperCase()} · ${new Date(release.published_at).toLocaleDateString()}`;
-        state.textContent = `Release ready: ${clientAsset.name} · ${serverAsset.name}`;
-      } catch (error) {
-        state.textContent = `${error.message} Check the release list for status.`;
-        client.href = 'https://github.com/themaxghoul/Echoes-of-a-Virtual-World/releases';
-        client.textContent = 'View GitHub releases';
-        client.removeAttribute('aria-disabled');
-        server.href = 'https://github.com/themaxghoul/Echoes-of-a-Virtual-World/releases';
-        server.textContent = 'Release status';
-        checksum.href = 'https://github.com/themaxghoul/Echoes-of-a-Virtual-World/releases';
-        checksum.textContent = 'View checksums';
-        checksum.removeAttribute('aria-disabled');
-        label.textContent = 'ALPHA BUILD · CHECK RELEASE STATUS';
-      }
-    }());
-  </script>
 </body>
 </html>

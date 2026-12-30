@@ -14,10 +14,10 @@ import uuid
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL').rstrip('/')
 
-# Test credentials
+# Test credentials come from the environment; never commit real passwords.
 SIRIX_USER_ID = "sirix_1_supreme"
-SIRIX_USERNAME = "sirix_1"
-SIRIX_PASSWORD = "k3bdp0wn!0nr(?8vd&74v2l!"
+SIRIX_USERNAME = os.environ.get("EOV_TEST_SIRIX_USERNAME", "sirix_1")
+SIRIX_PASSWORD = os.environ.get("EOV_TEST_SIRIX_PASSWORD", "")
 
 
 @pytest.fixture(scope="module")

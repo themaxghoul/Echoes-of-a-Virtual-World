@@ -9,10 +9,10 @@ import uuid
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://story-realm-ai.preview.emergentagent.com').rstrip('/')
 
-# Test credentials from review request
+# Test credentials come from the environment; never commit real passwords.
 SIRIX_1_CREDENTIALS = {
-    "username": "sirix_1",
-    "password": "k3bdp0wn!0nr(?8vd&74v2l!",
+    "username": os.environ.get("EOV_TEST_SIRIX_USERNAME", "sirix_1"),
+    "password": os.environ.get("EOV_TEST_SIRIX_PASSWORD", ""),
     "user_id": "sirix_1_supreme"
 }
 

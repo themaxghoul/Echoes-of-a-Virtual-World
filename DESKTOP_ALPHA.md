@@ -1,5 +1,7 @@
 # EoV 0.3.0-alpha.1 — Desktop Foundation
 
+> Frozen historical notes for the Windows desktop build. The official game is the browser alpha. See [GAME_DIRECTION.md](GAME_DIRECTION.md).
+
 This milestone packages Echoes of Virtuality as a portable Windows x64 application and moves the isometric world and Jarvis memory behind a recoverable desktop persistence boundary.
 
 ## Running the test build

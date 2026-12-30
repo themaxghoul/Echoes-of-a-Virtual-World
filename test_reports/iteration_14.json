@@ -80,7 +80,7 @@
 
   "test_credentials": {
     "admin_user": "sirix_1",
-    "admin_password": "HCLynnTV04"
+    "admin_password": "[redacted; set privately, never commit]"
   },
 
   "seed_data_creation": "Test characters created with TEST_ prefix for model testing",

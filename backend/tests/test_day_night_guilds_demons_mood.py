@@ -24,7 +24,10 @@ def api_client():
 @pytest.fixture(scope="module")
 def sirix_credentials():
     """Sirix-1 login credentials"""
-    return {"username": "sirix_1", "password": "k3bdp0wn!0nr(?8vd&74v2l!"}
+    return {
+        "username": os.environ.get("EOV_TEST_SIRIX_USERNAME", "sirix_1"),
+        "password": os.environ.get("EOV_TEST_SIRIX_PASSWORD", ""),
+    }
 
 @pytest.fixture(scope="module")
 def test_user(api_client):

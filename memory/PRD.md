@@ -8,7 +8,7 @@ A virtual world storytelling experience where AI companions learn and evolve thr
 
 ### Sirix-1 Admin Account
 - Username: `sirix_1`
-- Password: `HCLynnTV04` (SECURED - do not share publicly)
+- Password: set privately through environment configuration; never store it in Git
 - Permissions: Transcendent (infinite stats, all access)
 - **Has exclusive private realm** only accessible by sirix_1
 
