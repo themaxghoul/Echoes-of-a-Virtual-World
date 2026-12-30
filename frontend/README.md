@@ -1,3 +1,7 @@
+# Frozen React / desktop client
+
+This folder is kept for history and CI. It is not the official game. See `/GAME_DIRECTION.md`.
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).

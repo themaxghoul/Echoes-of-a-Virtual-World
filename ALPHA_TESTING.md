@@ -1,5 +1,7 @@
 # EoV 0.2.0-alpha.1 testing notes
 
+> Frozen historical notes for the old desktop/React client. The official game is the browser alpha. See [GAME_DIRECTION.md](GAME_DIRECTION.md).
+
 This slice makes the 2.5D isometric settlement the primary `/play` client while preserving the earlier first-person prototype at `/play-3d`.
 
 ## Test loop

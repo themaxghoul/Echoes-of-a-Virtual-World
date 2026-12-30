@@ -75,7 +75,7 @@
   "test_credentials": {
     "sirix_1": {
       "username": "sirix_1",
-      "password": "k3bdp0wn!0nr(?8vd&74v2l!",
+      "password": "[redacted; set EOV_TEST_SIRIX_PASSWORD]",
       "user_id": "sirix_1_supreme"
     }
   },

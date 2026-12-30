@@ -1,5 +1,7 @@
 # Alpha 36 self-hosted playtest services
 
+> Frozen historical setup for the Windows desktop playtest. The official game is the browser alpha. See [GAME_DIRECTION.md](../GAME_DIRECTION.md).
+
 The public playtest is a Windows desktop client plus source for two local services. It does **not** include hosted multiplayer, pre-created accounts, secrets, or a world database.
 
 ## Requirements
