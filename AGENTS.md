@@ -8,6 +8,8 @@ Work only on the official browser world:
 
 The first playable goal is: join, gather, build a shelter, talk to Mira/Oren/Sol, leave, and return to the same world.
 
+The current loop is: build by day, survive the night, and the night learns you. Read [docs/NIGHT_SYSTEM.md](docs/NIGHT_SYSTEM.md) before changing shades, scoring, or the day/night clock. Add a new night strategy as one module in `cloudflare/src/night/strategies.js`.
+
 ## Do not extend frozen stacks
 
 Leave these in place, and do not add features to them:

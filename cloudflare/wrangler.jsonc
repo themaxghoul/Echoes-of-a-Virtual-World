@@ -16,6 +16,8 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["World"] }],
   "vars": {
     "EOV_ORIGINS": "https://themaxghoul.github.io,http://localhost:8000,http://127.0.0.1:8000,http://localhost:8787,http://127.0.0.1:8787",
+    "EOV_DAY_MS": "480000",
+    "EOV_NIGHT_MS": "210000",
   },
   "assets": {
     "directory": "../docs/play",

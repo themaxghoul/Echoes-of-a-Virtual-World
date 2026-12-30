@@ -2,6 +2,8 @@ import { Agents } from "./agents.js";
 import { Crafting } from "./crafting.js";
 import { Trading } from "./trading.js";
 import { Possibilities, GenerationLimit } from "./possibilities.js";
+import { NightCycle } from "./night/cycle.js";
+import { NIGHT } from "./night/config.js";
 /** Free-tier authoritative world. Terrain stays cached after first entry.
  * SQL is accessed on first terrain entry, startup, durable actions and batched saves.
  * One fixed Durable Object owns the world, making synchronous transactions serial.
@@ -75,8 +77,9 @@ const NPCS = [
 ];
 
 export class Kernel {
-  constructor(storage) {
+  constructor(storage, env = {}) {
     this.storage = storage;
+    this.env = env;
     for (const sql of [
       "CREATE TABLE IF NOT EXISTS world(id INTEGER PRIMARY KEY,seed INTEGER,radius INTEGER,members INTEGER)",
       "INSERT OR IGNORE INTO world VALUES(1,738291,512,0)",
@@ -95,6 +98,8 @@ export class Kernel {
     this.players = new Map(
       storage.exec("SELECT data FROM players").map((r) => {
         const p = JSON.parse(r.data);
+        if (p.health == null) p.health = NIGHT.playerMaxHealth;
+        if (p.knockedOut == null) p.knockedOut = false;
         return [p.id, p];
       }),
     );
@@ -121,6 +126,7 @@ export class Kernel {
     this.agents = new Agents(this, NPCS);
     this.crafting = new Crafting(this);
     this.trading = new Trading(this);
+    this.night = new NightCycle(this, env);
   }
   save(p) {
     this.storage.exec(
@@ -186,6 +192,8 @@ export class Kernel {
       lastGather: 0,
       lastResearch: 0,
       relations: [],
+      health: NIGHT.playerMaxHealth,
+      knockedOut: false,
     };
     this.storage.exec(
       "INSERT INTO players VALUES(?,?,?)",
@@ -257,7 +265,12 @@ export class Kernel {
       relations,
       ...publicPlayer
     } = p;
-    return { ...publicPlayer };
+    return {
+      ...publicPlayer,
+      health: p.health ?? NIGHT.playerMaxHealth,
+      knockedOut: Boolean(p.knockedOut),
+      lit: this.night.lit(p.x, p.y),
+    };
   }
   join(id) {
     const p = this.players.get(id);
@@ -281,6 +294,7 @@ export class Kernel {
         );
         this.save(p);
       });
+    this.night.sync();
     return this.snapshot(id);
   }
   post(debit, credit, amount, reason) {
@@ -320,6 +334,7 @@ export class Kernel {
       this.terrain(x, y) !== "water" &&
       !this.buildings.some(
         (b) =>
+          (b.hp == null || b.hp > 0) &&
           Math.floor(x) >= b.x &&
           Math.floor(x) < b.x + (b.width || 1) &&
           Math.floor(y) >= b.y &&
@@ -333,7 +348,7 @@ export class Kernel {
     for (const [id, input] of this.inputs) {
       if (Date.now() - input.time > 300) continue;
       const p = this.players.get(id);
-      if (!p) continue;
+      if (!p || p.knockedOut) continue;
       const beforeX = p.x,
         beforeY = p.y;
       try {
@@ -351,6 +366,7 @@ export class Kernel {
         if (p.x !== beforeX || p.y !== beforeY) this.dirty.add(id);
       }
     }
+    this.night.tick(dt);
     if (this.sinceFlush >= 10) {
       this.flush();
       this.sinceFlush = 0;
@@ -409,6 +425,7 @@ export class Kernel {
         : "food";
   }
   snapshot(id) {
+    this.night.sync();
     const p = this.player(id);
     return {
       type: "snapshot",
@@ -425,6 +442,7 @@ export class Kernel {
         (b) => Math.abs(b.x - p.x) < 80 && Math.abs(b.y - p.y) < 80,
       ),
       messages: this.messages,
+      night: this.night.publicState(),
     };
   }
   ledger(id) {
@@ -459,6 +477,9 @@ export class Kernel {
         "save_schematic",
         "construct",
         "build",
+        "build_wall",
+        "build_light",
+        "repair",
         "research",
         "transfer",
         "chat",
@@ -506,6 +527,10 @@ export class Kernel {
       return this.crafting.act(id, data);
     const p = this.players.get(id),
       kind = data.type;
+    this.night.ensurePlayer(p);
+    this.night.sync();
+    if (p.knockedOut && !["chat", "talk", "home"].includes(kind))
+      throw Error("You were knocked out. Wait for dawn to recover.");
     if (kind === "home") {
       p.x = 0;
       p.y = 0;
@@ -571,7 +596,14 @@ export class Kernel {
         );
       if (this.buildings.length >= 10000)
         throw Error("The alpha world has reached its construction cap.");
-      const b = { id: crypto.randomUUID(), owner: id, kind: data.kind, x, y };
+      const b = {
+        id: crypto.randomUUID(),
+        owner: id,
+        kind: data.kind,
+        x,
+        y,
+        hp: data.kind === "camp" ? NIGHT.campHp : undefined,
+      };
       const parcel = this.possibilities
         .chunk(Math.floor(x / 16), Math.floor(y / 16))
         .path.at(-1);
@@ -588,6 +620,81 @@ export class Kernel {
       this.buildings.push(b);
       this.save(p);
       return { ok: true, reply: `Built a ${data.kind} at ${x}, ${y}.` };
+    }
+    if (kind === "build_wall" || kind === "build_light") {
+      const wall = kind === "build_wall";
+      const cost = wall ? NIGHT.wallCost : NIGHT.lightCost;
+      if (p.wood < cost.wood || p.stone < cost.stone)
+        throw Error(
+          wall
+            ? `A wall needs ${cost.wood} wood and ${cost.stone} stone.`
+            : `A light needs ${cost.wood} wood.`,
+        );
+      const x = Math.floor(p.x) + 1,
+        y = Math.floor(p.y);
+      if (Math.abs(x) < 10 && Math.abs(y) < 10)
+        throw Error(
+          "The commons is protected. Build at least 10 tiles from its center.",
+        );
+      if (
+        !this.passable(x, y) ||
+        [...this.online].some((id) => {
+          const q = this.players.get(id);
+          return Math.floor(q.x) === x && Math.floor(q.y) === y;
+        })
+      )
+        throw Error(
+          "The tile east of you is occupied or blocked. Find a clear site.",
+        );
+      const b = {
+        id: crypto.randomUUID(),
+        owner: id,
+        kind: wall ? "wall" : "light",
+        x,
+        y,
+        hp: wall ? NIGHT.wallHp : NIGHT.lightHp,
+      };
+      p.wood -= cost.wood;
+      p.stone -= cost.stone;
+      this.storage.exec(
+        "INSERT INTO buildings VALUES(?,?)",
+        b.id,
+        JSON.stringify(b),
+      );
+      this.buildings.push(b);
+      this.save(p);
+      return {
+        ok: true,
+        reply: wall
+          ? `Raised a wall at ${x}, ${y}.`
+          : `Placed a light at ${x}, ${y}. Stay inside its glow at night.`,
+      };
+    }
+    if (kind === "repair") {
+      const target = this.buildings.find(
+        (b) =>
+          ["camp", "wall", "light"].includes(b.kind) &&
+          b.owner === id &&
+          Math.hypot(b.x + 0.5 - p.x, b.y + 0.5 - p.y) <= 2.2,
+      );
+      if (!target) throw Error("Stand beside your damaged camp, wall, or light.");
+      const max =
+        target.kind === "camp"
+          ? NIGHT.campHp
+          : target.kind === "light"
+            ? NIGHT.lightHp
+            : NIGHT.wallHp;
+      if ((target.hp ?? max) >= max) throw Error("That structure is already sound.");
+      if (p.wood < NIGHT.repairWood) throw Error("Repairing needs 1 wood.");
+      p.wood -= NIGHT.repairWood;
+      target.hp = Math.min(max, (target.hp ?? 0) + 3);
+      this.storage.exec(
+        "UPDATE buildings SET data=? WHERE id=?",
+        JSON.stringify(target),
+        target.id,
+      );
+      this.save(p);
+      return { ok: true, reply: `Repaired the ${target.kind}.` };
     }
     if (kind === "research") {
       if (Date.now() - p.lastResearch < 10000)
@@ -608,6 +715,7 @@ export class Kernel {
       };
     }
     const npc = this.npcs().find((n) => n.id === data.npc);
+    if (npc) npc.nightWarning = this.night.warning();
     if (kind === "diplomacy") {
       if (!npc) throw Error("Choose a Samaritan.");
       if (p.relations.includes(npc.id))
@@ -710,15 +818,16 @@ function respond(n, p, text, history) {
       prefix +
       `you have recorded ${p.research} field samples. Compare the same quantity across different terrain while keeping other conditions fixed. Our moisture values are a simplified simulation, not real measurements. What did your comparison show?`
     );
-  if (/help|how do|where|stuck/.test(words))
+  if (/help|how do|where|stuck|night|shade|shelter|wall|light/.test(words))
     return (
       prefix +
-      `I can offer guidance while I ${n.goal}. Forests provide wood, rock provides stone, and meadows provide food. Gather, then build a camp beyond the commons. Soil sampling uses one food. What are you trying to build?`
+      `I can offer guidance while I ${n.goal}. Forests provide wood, rock provides stone, and meadows provide food. Gather, then build a camp, walls, and a light beyond the commons. Stay in the glow after dark. ${n.nightWarning || ""} What are you trying to build?`
     );
   return (
     prefix +
     `you said “${text.slice(0, 180)}”. As a ${n.role}, I connect that to my aim to ${n.goal}. ` +
     (history.length ? "I am keeping our earlier conversation in mind. " : "") +
+    (n.nightWarning ? `${n.nightWarning} ` : "") +
     "Are you asking for practical help, proposing cooperation, or sharing how you feel?"
   );
 }
