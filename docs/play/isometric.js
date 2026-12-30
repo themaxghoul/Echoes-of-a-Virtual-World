@@ -49,6 +49,7 @@ export function mount(container, { tile }) {
       }
     objects.push(
       ...state.buildings,
+      ...(state.night?.creatures || []).map((c) => ({ ...c, kind: "shade" })),
       ...state.npcs.map((n) => ({ ...n, kind: "npc" })),
       ...state.players.map((p) => ({ ...p, kind: "player" })),
       { ...state.self, kind: "self" },
@@ -76,6 +77,22 @@ export function mount(container, { tile }) {
           };
         });
         if (item.kind === "tree") continue;
+      } else if (item.kind === "shade") {
+        ctx.fillStyle = "#1a1024";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y - 10, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#c9b6ff";
+        ctx.fillRect(p.x - 4, p.y - 14, 3, 3);
+        ctx.fillRect(p.x + 2, p.y - 14, 3, 3);
+      } else if (item.kind === "wall") {
+        ctx.fillStyle = item.hp === 0 ? "#4a4038" : "#8d7358";
+        ctx.fillRect(p.x - 14, p.y - 18, 28, 22);
+      } else if (item.kind === "light") {
+        ctx.fillStyle = item.hp === 0 ? "#5a5344" : "#f0d27a";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y - 12, 8, 0, Math.PI * 2);
+        ctx.fill();
       } else if (["camp", "farm", "lab"].includes(item.kind)) {
         ctx.fillStyle =
           item.kind === "lab"
@@ -100,6 +117,29 @@ export function mount(container, { tile }) {
       ctx.shadowBlur = 4;
       ctx.fillText(item.name || item.kind, p.x, p.y - 44);
       ctx.shadowBlur = 0;
+    }
+    if (state.night?.phase === "night") {
+      ctx.fillStyle = "rgba(4, 8, 18, 0.45)";
+      ctx.fillRect(0, 0, w, h);
+      for (const light of state.buildings.filter(
+        (b) => b.kind === "light" && (b.hp ?? 1) > 0,
+      )) {
+        const glow = project(light.x + 0.5, light.y + 0.5);
+        const gradient = ctx.createRadialGradient(
+          glow.x,
+          glow.y,
+          8,
+          glow.x,
+          glow.y,
+          90,
+        );
+        gradient.addColorStop(0, "rgba(255, 214, 120, 0.28)");
+        gradient.addColorStop(1, "rgba(255, 214, 120, 0)");
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(glow.x, glow.y, 90, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     if (people.size > 200) people = new Map();
   });

@@ -228,6 +228,9 @@
             <div class="identity">
               <span class="eyebrow">YOUR SETTLER</span>
               <h2 id="player-name"></h2>
+              <p id="night-status" class="small">Day · prepare a shelter</p>
+              <p id="health-status" class="small">Health · 100</p>
+              <p id="night-warning" class="small">Build walls and a light before night. Stay near the glow.</p>
             </div>
             <details open>
               <summary>Make a beginning</summary>
@@ -238,9 +241,12 @@
                   Camp · 8W / 2S</button
                 ><button data-action="build" data-kind="farm">
                   Farm · 10W / 4S</button
-                ><button data-action="build" data-kind="lab">
+                >                <button data-action="build" data-kind="lab">
                   Lab · 16W / 10S
                 </button>
+                <button data-action="build_wall">Wall · 2W / 1S</button>
+                <button data-action="build_light">Light · 3W</button>
+                <button data-action="repair">Repair nearby</button>
               </div>
               <p class="small">
                 Forests → wood · Rock → stone · Meadow → food. Construction goes
@@ -280,6 +286,16 @@
               </form>
             </details>
             <details>
+              <summary>Night memory</summary>
+              <p class="small">
+                The shades remember which attacks worked against this world.
+              </p>
+              <button id="night-memory" class="secondary">
+                Inspect night memory
+              </button>
+              <div id="night-memory-rows" class="small" aria-live="polite"></div>
+            </details>
+            <details>
               <summary>Samaritan activity</summary>
               <p class="small">
                 Persistent intentions and outcomes. The free alpha schedules one
@@ -302,6 +318,16 @@
         </div>
       </section>
     </main>
+    <dialog id="dawn-dialog" class="chat-dialog" aria-labelledby="dawn-title">
+      <header>
+        <div>
+          <span class="eyebrow">DAWN REPORT</span>
+          <h2 id="dawn-title">What the night did</h2>
+        </div>
+        <button id="dawn-close" class="secondary">Close</button>
+      </header>
+      <p id="dawn-body" class="small"></p>
+    </dialog>
     <dialog id="chat-dialog" class="chat-dialog" aria-labelledby="chat-title">
       <header>
         <div>

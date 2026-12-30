@@ -39,7 +39,8 @@ let server = "",
   seenMessages = new Set(),
   connected = false,
   lastRecipients = "",
-  lastSnapshot = 0;
+  lastSnapshot = 0,
+  lastDawn = -1;
 const chunks = new Map(),
   pendingChunks = new Set();
 const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
@@ -174,7 +175,25 @@ function display(state) {
     ["Research", state.self.research],
     ["Credits", state.self.credits],
     ["Reputation", state.self.reputation],
+    ["Health", state.self.health ?? 100],
   ];
+  const night = state.night || {};
+  const remain = Math.max(0, Math.ceil((night.remainingMs || 0) / 1000));
+  $("night-status").textContent =
+    night.phase === "night"
+      ? `Night · ${night.strategy?.name || "shades gathering"} · ${remain}s left`
+      : `Day · build walls and a light · ${remain}s until night`;
+  $("health-status").textContent = state.self.knockedOut
+    ? "Knocked out · wait for dawn"
+    : `Health · ${state.self.health ?? 100}${state.self.lit ? " · in the light" : ""}`;
+  $("night-warning").textContent =
+    night.warning || "Build walls and a light before night. Stay near the glow.";
+  const seenDawn = Number(storage.get("eov:dawn") || -1);
+  if (night.dawn && night.dawn.nightIndex !== lastDawn && night.dawn.nightIndex !== seenDawn) {
+    lastDawn = night.dawn.nightIndex;
+    $("dawn-body").textContent = night.dawn.warning;
+    if (!$("dawn-dialog").open) $("dawn-dialog").showModal();
+  }
   $("inventory").replaceChildren(
     ...inventory.map(([label, value]) => {
       const s = document.createElement("span");
@@ -443,6 +462,25 @@ if (modes[mode]) {
       socket.close();
     }
     location.reload();
+  };
+  $("dawn-close").onclick = () => {
+    if (snapshot?.night?.dawn)
+      storage.set("eov:dawn", String(snapshot.night.dawn.nightIndex));
+    $("dawn-dialog").close();
+  };
+  $("night-memory").onclick = async () => {
+    try {
+      const data = await api("/api/night");
+      $("night-memory-rows").replaceChildren(
+        ...Object.entries(data.strategies || {}).map(([id, row]) => {
+          const p = document.createElement("p");
+          p.textContent = `${id}: score ${row.score.toFixed(2)} · ${row.successes} hits / ${row.failures} fails`;
+          return p;
+        }),
+      );
+    } catch (error) {
+      feedback(error.message);
+    }
   };
   $("chat-close").onclick = () => $("chat-dialog").close();
   $("inventory-close").onclick = () => $("inventory-dialog").close();

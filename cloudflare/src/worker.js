@@ -40,10 +40,13 @@ async function readJson(request) {
 export class World extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.game = new Kernel({
-      exec: (sql, ...args) => ctx.storage.sql.exec(sql, ...args).toArray(),
-      transactionSync: (fn) => ctx.storage.transactionSync(fn),
-    });
+    this.game = new Kernel(
+      {
+        exec: (sql, ...args) => ctx.storage.sql.exec(sql, ...args).toArray(),
+        transactionSync: (fn) => ctx.storage.transactionSync(fn),
+      },
+      env,
+    );
     this.clients = new Map();
     this.story = new Story(this.game);
     this.limits = new Map();
@@ -240,6 +243,10 @@ export class World extends DurableObject {
       if (path === "/api/ledger" && request.method === "GET") {
         this.rate("ledger:" + id, 10, 10000);
         return json(this.game.ledger(id));
+      }
+      if (path === "/api/night" && request.method === "GET") {
+        this.rate("night:" + id, 10, 10000);
+        return json(this.game.night.inspect());
       }
       if (path === "/api/story" && request.method === "GET") {
         this.rate("story-read:" + id, 20, 10000);

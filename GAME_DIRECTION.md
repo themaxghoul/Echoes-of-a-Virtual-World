@@ -11,6 +11,8 @@ Play it here:
 
 A new player can join, gather, build a shelter, talk to Mira, Oren, and Sol, then leave and return to the same world.
 
+The current loop is: build by day, survive the night, and the night learns you. See [docs/NIGHT_SYSTEM.md](docs/NIGHT_SYSTEM.md).
+
 ## Frozen work
 
 These older stacks stay in the repository for history. They are frozen. Future AI agents must not extend them:

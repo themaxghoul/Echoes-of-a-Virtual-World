@@ -2,7 +2,7 @@
 
 ## Official game
 
-The official game is this Cloudflare browser alpha: `cloudflare/` plus `docs/play/`. Read [GAME_DIRECTION.md](../GAME_DIRECTION.md) and [AGENTS.md](../AGENTS.md) first.
+The official game is this Cloudflare browser alpha: `cloudflare/` plus `docs/play/`. Read [GAME_DIRECTION.md](../GAME_DIRECTION.md), [AGENTS.md](../AGENTS.md), and [NIGHT_SYSTEM.md](NIGHT_SYSTEM.md) first.
 
 The Python `alpha/` server, the large `backend/` plus React/Mongo prototype, the Windows desktop build, and Unity work are frozen. Do not extend them. They stay in place so CI, Docker, and old downloads keep working.
 
